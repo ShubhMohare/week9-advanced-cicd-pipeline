@@ -1,105 +1,136 @@
-# 🐳 Docker & Docker Compose — Week 4 DevOps Project
+# Week 9 – Advanced CI/CD Pipeline and Deployment Strategies
 
-## 📌 Project Overview
+## Project Overview
 
-This project demonstrates how to build and deploy a multi-container web application using Docker and Docker Compose.
+This project demonstrates an advanced CI/CD pipeline using Jenkins, Docker, Docker Compose, and Docker Swarm.
 
-The application contains an Nginx frontend, a Node.js backend, a MySQL database, and a Redis service.
+The application contains an Nginx frontend, Node.js backend, MySQL database, and Redis service.
 
-## 🏗️ Architecture
+## Technologies Used
 
-```text
-User / Browser
-      |
-      v
-Nginx — Port 8080
-      |
-      v
-Node.js Backend — Port 3000
-      |
-      +------ MySQL Database
-      |
-      +------ Redis Service
-```
+- Jenkins – CI/CD automation
+- Git and GitHub – Source code management
+- Docker – Containerization
+- Docker Compose – Multi-container management
+- Docker Hub – Docker image registry
+- Docker Swarm – Deployment and rolling updates
+- Node.js and Express – Backend application
+- Nginx – Frontend web server
+- MySQL – Database
+- Redis – In-memory data service
 
-*Architecture illustrates the intended services; verify the exact connections in `compose.yaml`.*
+## CI/CD Pipeline
 
-## 🛠️ Technologies Used
+The Jenkins pipeline contains these stages:
 
-| Technology | Purpose |
-|---|---|
-| Docker | Builds images and runs containers |
-| Docker Compose | Manages multiple services |
-| Nginx | Serves the web frontend |
-| Node.js / Express | Backend API |
-| MySQL | Relational database |
-| Redis | In-memory data service |
-| Git / GitHub | Version control and source hosting |
+1. Checkout – Fetch source code from GitHub.
+2. Registry Login – Authenticate with Docker Hub.
+3. Build – Build Docker images.
+4. Test – Run automated tests using Jest.
+5. Package – Tag Docker images.
+6. Push – Push images to Docker Hub.
 
-## 📂 Project Structure
+## Docker Images
 
-```text
-docker-week4-project/
-├── backend/
-│   ├── Dockerfile
-│   ├── package.json
-│   └── server.js
-├── screenshots/
-├── Dockerfile
-├── compose.yaml
-└── README.md
-```
+The following images were built and pushed to Docker Hub:
 
-## 🚀 How to Run
+- `shubhmohare/week4-backend:1.0`
+- `shubhmohare/week4-web:1.0`
+
+## Application Deployment
+
+Start the application locally:
 
 ```bash
 docker compose up --build -d
 docker compose ps
 ```
 
-Open http://localhost:8080 in your browser.
+Frontend:
+http://localhost:8081
 
-## 📸 Project Screenshots
-### 1. Docker Hub Repositories
-![Docker Hub Repositories](screenshots/Docker%20Hub%20repositories.png)
+Backend health:
+http://localhost:3000/health
 
-### 2. Implementation Summary
-![Implementation Summary](screenshots/Screenshot%20%20Implementation%20Summary.png)
+Backend API:
+http://localhost:3000/api/status
 
-### 3. Backend Health
-![Backend Health](screenshots/Screenshot%20%E2%80%94%20Backend%20health.png)
+## Docker Swarm Deployment
 
-### 4. Database Connection
-![Database Connection](screenshots/Screenshot%20%E2%80%94%20Database%20connection.png)
+Initialized a local Docker Swarm cluster and deployed the backend service with two replicas.
 
-### 5. Docker Hub Repository
-![Docker Hub Repository](screenshots/Screenshot%20%E2%80%94%20Docker%20Hub%20repository.png)
+```bash
+docker service create --name week9-backend --replicas 2 --publish published=3001,target=3000 docker-week4-backend:1.0
+```
 
-### 6. Docker Images
-![Docker Images](screenshots/Screenshot%20%E2%80%94%20Docker%20images.png)
+Verify the service:
 
-### 7. Running Containers
-![Running Containers](screenshots/Screenshot%20%E2%80%94%20Running%20containers.png)
+```bash
+docker service ls
+curl http://localhost:3001/health
+```
 
-### 8. Running Website
-![Running Website](screenshots/Screenshot%20%E2%80%94%20Running%20website.png)
+## Rolling Update
 
-### 9. Pulling Images from Docker Hub
-![Pulling Images from Docker Hub](screenshots/pulling%20images%20from%20Docker%20Hub.png)
+Created backend image version 1.1 and updated the Swarm service.
 
-## ✅ Results
+```bash
+docker build -t docker-week4-backend:1.1 ./backend
 
-- Started the application using Docker Compose.
-- Verified the running containers.
-- Tested the backend health endpoint.
-- Verified database connectivity.
-- Practiced Docker images, networking, and persistent storage.
+docker service update --image docker-week4-backend:1.1 --update-parallelism 1 --update-delay 10s week9-backend
+```
 
-## 👨‍💻 Author
+Verified the new application version through the health endpoint.
+
+## Rollback Strategy
+
+Demonstrated rollback using Docker Swarm:
+
+```bash
+docker service rollback week9-backend
+```
+
+Verified that the previous version was restored.
+
+## Blue-Green Deployment
+
+Studied the Blue-Green deployment strategy.
+
+Blue-Green deployment uses two separate environments:
+- Blue – Current production version.
+- Green – New application version.
+
+After testing the new version in Green, traffic can be switched to it. If problems occur, traffic can be switched back to Blue.
+
+This strategy was studied as part of the deployment concepts.
+
+## Automated Testing
+
+Jest automated tests were executed successfully.
+
+Test result:
+- 1 test suite passed.
+- 1 test passed.
+
+## Screenshots
+
+Deployment and implementation screenshots are available in the `screenshots/` directory.
+
+## Results
+
+- Configured Jenkins CI/CD pipeline.
+- Built and tested Docker images.
+- Pushed images to Docker Hub.
+- Deployed the backend using Docker Swarm.
+- Ran two backend replicas.
+- Demonstrated rolling update from version 1.0 to 1.1.
+- Successfully demonstrated rollback.
+- Studied Blue-Green deployment.
+
+## Author
 
 **Shubham Mohare**
 
 GitHub: https://github.com/ShubhMohare
 
-Project: https://github.com/ShubhMohare/week4-docker-internship
-
+Project: https://github.com/ShubhMohare/week9-advanced-cicd-pipeline

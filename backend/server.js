@@ -5,7 +5,7 @@ const mysql = require('mysql2/promise');
 const app = express();
 
 app.get('/health', (req, res) => {
-  res.json({ status: 'healthy', service: 'backend' });
+  res.json({ status: 'healthy', service: 'backend', version: '1.1' });
 });
 
 app.get('/api/status', async (req, res) => {
@@ -14,7 +14,8 @@ app.get('/api/status', async (req, res) => {
       host: process.env.DB_HOST || 'db',
       user: process.env.DB_USER || 'appuser',
       password: process.env.DB_PASSWORD || 'appsecret123',
-      database: process.env.DB_NAME || 'devopsdb'
+      database: process.env.DB_NAME || 'devopsdb' ,
+      allowPublicKeyRetrieval: true
     });
 
     const [rows] = await db.query('SELECT NOW() AS database_time');
